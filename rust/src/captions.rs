@@ -250,7 +250,7 @@ pub struct Problem {
     /// its start and end, rounded to the millisecond
     pub start: f64,
     pub end: f64,
-    /// "characters", "long_line", "long_word", "rows" or "vertical"
+    /// "characters", "long_line", "long_word", "rows", "vertical" or "image"
     pub kind: &'static str,
     pub message: String,
     /// the cue's text
@@ -271,79 +271,88 @@ impl Problem {
     }
 }
 
-/// What of each cue a pop-on caption cannot carry as written. Nothing is
-/// reported for a cue that fits.
+/// What of each cue a pop-on caption cannot carry as written. A picture (an
+/// image script's cue) has no text for a caption and is reported as
+/// "image". Nothing is reported for a cue that fits.
 pub fn check(cues: &[Cue]) -> Result<Vec<Problem>> {
     let mut problems = Vec::new();
     for (i, c) in cues.iter().enumerate() {
-        if c.image.as_deref().is_some_and(|s| !s.is_empty()) {
-            continue;
-        }
         let n = i + 1;
         let mut found: Vec<(&'static str, String)> = Vec::new();
         let mut say = |kind: &'static str, message: String| found.push((kind, message));
-        let text: String = c.lines.concat();
-        let missing: Vec<char> = text
-            .chars()
-            .filter(|&ch| !py::is_space(ch) && !has_character(ch))
-            .collect();
-        if !missing.is_empty() {
-            let mut shown: Vec<char> = Vec::new();
-            for ch in &missing {
-                if !shown.contains(ch) {
-                    shown.push(*ch);
-                }
-            }
-            let more = if shown.len() > 10 { "..." } else { "" };
-            let first: String = shown.iter().take(10).collect();
+        if let Some(img) = c.image.as_deref().filter(|s| !s.is_empty()) {
+            // a picture (an image script's cue): no text for a caption
             say(
+                "image",
+                format!(
+                    "is a picture ({}), not text: no caption is sent",
+                    py::basename(img)
+                ),
+            );
+        } else {
+            let text: String = c.lines.concat();
+            let missing: Vec<char> = text
+                .chars()
+                .filter(|&ch| !py::is_space(ch) && !has_character(ch))
+                .collect();
+            if !missing.is_empty() {
+                let mut shown: Vec<char> = Vec::new();
+                for ch in &missing {
+                    if !shown.contains(ch) {
+                        shown.push(*ch);
+                    }
+                }
+                let more = if shown.len() > 10 { "..." } else { "" };
+                let first: String = shown.iter().take(10).collect();
+                say(
                 "characters",
                 format!(
                     "{} character(s) have no closed-caption character and become spaces: {first}{more}",
                     missing.len()
                 ),
             );
-        }
-        for (k, line) in c.lines.iter().enumerate() {
-            let width = py::clen(&py::split_ws(line).join(" "));
-            if width > COLUMNS {
-                let rows = wrap(&[line], None).len();
-                say(
+            }
+            for (k, line) in c.lines.iter().enumerate() {
+                let width = py::clen(&py::split_ws(line).join(" "));
+                if width > COLUMNS {
+                    let rows = wrap(&[line], None).len();
+                    say(
                     "long_line",
                     format!("line {} is {width} characters, a caption row holds {COLUMNS}: wrapped onto {rows} rows", k + 1),
                 );
-            }
-            for w in py::split_ws(line) {
-                if py::clen(w) > COLUMNS {
-                    say(
-                        "long_word",
-                        format!(
-                            "\"{}...\" is {} characters without a space: cut across rows",
-                            py::head(w, 20),
-                            py::clen(w)
-                        ),
-                    );
+                }
+                for w in py::split_ws(line) {
+                    if py::clen(w) > COLUMNS {
+                        say(
+                            "long_word",
+                            format!(
+                                "\"{}...\" is {} characters without a space: cut across rows",
+                                py::head(w, 20),
+                                py::clen(w)
+                            ),
+                        );
+                    }
                 }
             }
-        }
-        let rows = wrap(&c.lines, None);
-        if rows.len() > ROWS {
-            let lost = rows[ROWS..].join(" ");
-            let more = if py::clen(&lost) > 40 { "..." } else { "" };
-            say(
-                "rows",
-                format!(
-                    "needs {} rows, a pop-on caption shows {ROWS}: \"{}{more}\" is left out",
-                    rows.len(),
-                    py::head(&lost, 40)
-                ),
-            );
-        }
-        if c.vertical {
-            say(
-                "vertical",
-                "is written vertically; captions run across: sent horizontally".into(),
-            );
+            let rows = wrap(&c.lines, None);
+            if rows.len() > ROWS {
+                let lost = rows[ROWS..].join(" ");
+                let more = if py::clen(&lost) > 40 { "..." } else { "" };
+                say(
+                    "rows",
+                    format!(
+                        "needs {} rows, a pop-on caption shows {ROWS}: \"{}{more}\" is left out",
+                        rows.len(),
+                        py::head(&lost, 40)
+                    ),
+                );
+            }
+            if c.vertical {
+                say(
+                    "vertical",
+                    "is written vertically; captions run across: sent horizontally".into(),
+                );
+            }
         }
         // (the time is worked out only for a cue with something to say, as in Python)
         for (kind, message) in found {

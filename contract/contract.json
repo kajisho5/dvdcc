@@ -1,7 +1,7 @@
 {
   "skill_id": "dvdcc",
   "id": "dvdcc",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "contract_version": "1.1",
   "provides": [
     {
@@ -43,7 +43,7 @@
       "kind": "cli",
       "writes_media": false,
       "mutates_input": false,
-      "description": "Report, cue by cue, what of a subtitle file (.srt, .vtt, .ass, .txt) CEA-608 pop-on captions cannot carry as written: characters outside the caption set (such as Japanese), lines over 32 columns, more than 4 rows, vertical text; writes nothing",
+      "description": "Report, cue by cue, what of a subtitle file (.srt, .vtt, .ass, .txt) CEA-608 pop-on captions cannot carry as written: characters outside the caption set (such as Japanese), lines over 32 columns, more than 4 rows, vertical text, pictures (an image script's cues, which carry no caption); writes nothing",
       "argv": [
         "check",
         "<subtitles>",

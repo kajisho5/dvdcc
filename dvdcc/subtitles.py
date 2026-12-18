@@ -81,7 +81,9 @@ def parse_srt(text, vtt=False):
             if m:
                 v = float(m.group(1))
                 pos = "top" if (0 <= v < 50 if m.group(2) else 0 <= v < 6) else "bottom"
-        body = [_TAG.sub("", _RUBY_TEXT.sub("", l)).strip() for l in raw_body]
+        # (ruby readings are removed from the whole body first: an <rt> may
+        # span lines)
+        body = [_TAG.sub("", l).strip() for l in _RUBY_TEXT.sub("", "\n".join(raw_body)).split("\n")]
         if vtt:
             body = [html.unescape(l) for l in body]       # &amp; &lt; &gt; ...
         body = [l for l in body if l]

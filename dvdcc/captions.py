@@ -152,17 +152,20 @@ def _clock(t):
 def check(cues):
     """What of each cue a pop-on caption cannot carry as written, as a list
     of dicts: cue (its number, from 1), start, end, kind ("characters",
-    "long_line", "long_word", "rows", "vertical"), message, and the cue's
-    text. Nothing is reported for a cue that fits."""
+    "long_line", "long_word", "rows", "vertical", "image"), message, and the
+    cue's text. A picture (an image script's cue) has no text for a caption
+    and is reported as "image". Nothing is reported for a cue that fits."""
     problems = []
     for n, c in enumerate(cues, 1):
-        if c.image:
-            continue
-
         def say(kind, message):
             problems.append({"cue": n, "start": round(c.start, 3), "end": round(c.end, 3),
                              "kind": kind, "message": f"cue {n} at {_clock(c.start)}: {message}",
                              "text": "\n".join(c.lines)})
+
+        if c.image:
+            say("image", f"is a picture ({os.path.basename(c.image)}), not text: "
+                "no caption is sent")
+            continue
 
         text = "".join(c.lines)
         missing = [ch for ch in text if not ch.isspace() and not has_character(ch)]
@@ -195,6 +198,7 @@ def from_cues(cues, position="bottom"):
     """A Schedule from subtitles: one pop-on caption each. Returns
     (schedule, notes): one note for each thing `check` finds (what a caption
     cannot carry as written) and for each caption shown late."""
+    cues = list(cues)           # (check reads them, then the loop: a one-shot iterable once)
     s = Schedule()
     notes = [p["message"] for p in check(cues)]
     shown_until = -1            # the frame the last caption was shown at (its EOC)

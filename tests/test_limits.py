@@ -105,5 +105,68 @@ class TestLimits(unittest.TestCase):
         self.assertEqual([x["kind"] for x in captions.check(cues)], ["characters", "vertical"])
 
 
+class TestFindings(unittest.TestCase):
+    """dvdcc#16 and dvdcc#20."""
+
+    def test_from_cues_takes_a_one_shot_iterable(self):
+        cues = [Cue(1, 2, ["one"]), Cue(3, 4, ["two"])]
+        listed, notes = captions.from_cues(cues)
+        once, once_notes = captions.from_cues(iter(cues))
+        self.assertEqual(once.frames, listed.frames)
+        self.assertEqual(once_notes, notes)
+        eocs = [f for f, p in once.frames.items() if p == captions.EOC]
+        self.assertEqual(len(eocs), 2 * 2)
+        gen, _ = captions.from_cues(c for c in cues)
+        self.assertEqual(gen.frames, listed.frames)
+
+    def test_ruby_reading_across_lines(self):
+        for text in ("1\n00:00:01,000 --> 00:00:02,000\n<ruby>漢字<rt>かん\nじ</rt></ruby> kanji\n",
+                     "1\n00:00:01,000 --> 00:00:02,000\nTokyo<rp>\n(</rp><rt>TOH-\nkyoh</rt><rp>)\n</rp> x\n"):
+            cues = subtitles.parse_srt(text)
+            self.assertEqual(len(cues), 1)
+            self.assertNotIn("かん", "".join(cues[0].lines))
+            self.assertNotIn("kyoh", "".join(cues[0].lines))
+            self.assertNotIn("じ", "".join(cues[0].lines))
+        self.assertEqual(subtitles.parse_srt(
+            "1\n00:00:01,000 --> 00:00:02,000\n<ruby>漢字<rt>かん\nじ</rt></ruby> kanji\nnext line\n"
+        )[0].lines, ["漢字 kanji", "next line"])
+        cues = subtitles.parse_vtt("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n"
+                                   "<ruby>Tokyo<rt>TOH-\nkyoh</rt></ruby>\nline two\n")
+        self.assertEqual(cues[0].lines, ["Tokyo", "line two"])
+
+    def test_image_cues_reported(self):
+        cues = [Cue(1, 2, [], image="/pics/sub0001.png"), Cue(3, 4, ["Text"])]
+        p = captions.check(cues)
+        self.assertEqual([(x["cue"], x["kind"]) for x in p], [(1, "image")])
+        self.assertEqual(p[0]["message"],
+                         "cue 1 at 00:00:01.000: is a picture (sub0001.png), not text: "
+                         "no caption is sent")
+        self.assertEqual(p[0]["text"], "")
+        _, notes = captions.from_cues(cues)
+        self.assertEqual(notes, [p[0]["message"]])
+
+    def test_cli_image_cues(self):
+        import tempfile
+        import shutil
+        tmp = tempfile.mkdtemp(prefix="dvdcc-img-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        with open(os.path.join(tmp, "sub0001.png"), "wb") as f:
+            f.write(b"\x89PNG")
+        script = os.path.join(tmp, "s.txt")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write("1 00;00;01;00 00;00;02;00 sub0001.png\n2 00;00;03;00 00;00;04;00 Text\n")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["check", script]), 0)
+        self.assertIn("cue 1 at 00:00:01.001: is a picture (sub0001.png)", out.getvalue())
+        self.assertIn("1 of 2 cue(s) cannot be carried as written", out.getvalue())
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["check", script, "--json"]), 0)
+        doc = json.loads(out.getvalue())
+        self.assertEqual(doc["cues_not_as_written"], 1)
+        self.assertEqual([x["kind"] for x in doc["problems"]], ["image"])
+
+
 if __name__ == "__main__":
     unittest.main()

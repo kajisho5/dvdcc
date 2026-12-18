@@ -475,9 +475,11 @@ pub fn parse_srt(text: &str, vtt: bool) -> Result<Vec<Cue>> {
                 pos = Some(if top { Position::Top } else { Position::Bottom });
             }
         }
-        let mut body: Vec<String> = raw_body
-            .iter()
-            .map(|l| py::strip(&remove_tags(&remove_ruby(l))).to_string())
+        // (ruby readings are removed from the whole body first: an <rt> may
+        // span lines)
+        let mut body: Vec<String> = remove_ruby(&raw_body.join("\n"))
+            .split('\n')
+            .map(|l| py::strip(&remove_tags(l)).to_string())
             .collect();
         if vtt {
             body = body.iter().map(|l| py::html_unescape(l)).collect();
