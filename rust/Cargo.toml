@@ -1,0 +1,24 @@
+[package]
+name = "dvdcc"
+version = "0.2.1"
+edition = "2021"
+rust-version = "1.82"
+description = "Line-21 (CEA-608) closed captions for DVD-Video: Scenarist SCC or subtitles into MPEG-2 GOP user data (a Rust port of the Python package, byte for byte)"
+license = "Apache-2.0"
+repository = "https://github.com/kajisho5/dvdcc"
+readme = "../README.md"
+# not on crates.io yet: the Python package is the released one
+publish = false
+
+[lib]
+name = "dvdcc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dvdcc"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+codegen-units = 1

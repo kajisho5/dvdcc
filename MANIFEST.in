@@ -1,0 +1,4 @@
+# The Rust implementation and its parity test stay in the repository; the
+# Python sdist carries only the Python package and its own tests.
+prune rust
+exclude tests/test_rust_parity.py
