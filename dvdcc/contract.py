@@ -12,7 +12,7 @@ TOOLS = [
      "description": "Put line-21 closed captions (CEA-608, CC1) from a Scenarist .scc or subtitles (.srt, .vtt, .ass, .txt) into the GOP user data of a DVD's MPEG-2 video, without re-encoding; in place unless -o is given",
      "argv": ["<video.m2v>", "<captions>", "[-o <out.m2v>]", "[--offset <seconds|timecode>]", "[--top]"]},
     {"tool_id": "dvdcc/check", "kind": "cli", "writes_media": False, "mutates_input": False,
-     "description": "Report, cue by cue, what of a subtitle file (.srt, .vtt, .ass, .txt) CEA-608 pop-on captions cannot carry as written: characters outside the caption set (such as Japanese), lines over 32 columns, more than 4 rows, vertical text; writes nothing",
+     "description": "Report, cue by cue, what of a subtitle file (.srt, .vtt, .ass, .txt) CEA-608 pop-on captions cannot carry as written: characters outside the caption set (such as Japanese), lines over 32 columns, more than 4 rows, vertical text, pictures (an image script's cues, which carry no caption); writes nothing",
      "argv": ["check", "<subtitles>", "[--json]"]},
 ]
 

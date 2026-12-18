@@ -34,7 +34,7 @@ fn tools() -> Json {
             ("kind", s("cli")),
             ("writes_media", Json::Bool(false)),
             ("mutates_input", Json::Bool(false)),
-            ("description", s("Report, cue by cue, what of a subtitle file (.srt, .vtt, .ass, .txt) CEA-608 pop-on captions cannot carry as written: characters outside the caption set (such as Japanese), lines over 32 columns, more than 4 rows, vertical text; writes nothing")),
+            ("description", s("Report, cue by cue, what of a subtitle file (.srt, .vtt, .ass, .txt) CEA-608 pop-on captions cannot carry as written: characters outside the caption set (such as Japanese), lines over 32 columns, more than 4 rows, vertical text, pictures (an image script's cues, which carry no caption); writes nothing")),
             ("argv", strs(&["check", "<subtitles>", "[--json]"])),
         ]),
     ])

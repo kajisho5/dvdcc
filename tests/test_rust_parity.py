@@ -244,6 +244,25 @@ def cases():
         yield f"text script {name}", Case(["v.m2v", "s.txt"], files)
         yield f"check text script {name}", Case(["check", "--json", "s.txt"], files, video=None)
 
+    # dvdcc#16/#20: ruby readings that span lines, pictures reported as "image"
+    ruby_srt = ("1\n00:00:01,000 --> 00:00:02,000\n<ruby>漢字<rt>かん\nじ</rt></ruby> kanji\nnext\n\n"
+                "2\n00:00:03,000 --> 00:00:04,000\nTokyo<rp>\n(</rp><rt>TOH-\nkyoh</rt><rp>)\n</rp> x\n\n"
+                "3\n00:00:05,000 --> 00:00:06,000\n<rt>only\na\nreading</rt>\n\n"
+                "4\n00:00:07,000 --> 00:00:08,000\n<rt>open, never closed\nstays\n")
+    ruby_vtt = ("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<ruby>Tokyo<rt>TOH-\nkyoh</rt></ruby>\nline two\n\n"
+                "00:00:03.000 --> 00:00:04.000 vertical:rl\n<ruby>漢<rt>か\nん</rt>字</ruby> &amp;\n")
+    for name, files in (("srt", {"s.srt": text(ruby_srt)}), ("vtt", {"s.vtt": text(ruby_vtt)})):
+        sub = next(iter(files))
+        yield f"ruby across lines {name}", Case(["v.m2v", sub], files)
+        yield f"check ruby across lines {name}", Case(["check", sub], files, video=None)
+        yield f"check --json ruby across lines {name}", Case(["check", "--json", sub], files, video=None)
+    pictures = {"s.txt": text("1 00;00;01;00 00;00;02;00 pics/sub0001.png\n2 00;00;03;00 00;00;04;00 Text\n"
+                              "3 00;00;05;00 00;00;06;00 pics/sub0002.png\n"),
+                "pics/sub0001.png": b"\x89PNG", "pics/sub0002.png": b"\x89PNG"}
+    yield "check pictures", Case(["check", "s.txt"], pictures, video=None)
+    yield "check --json pictures", Case(["check", "--json", "s.txt"], pictures, video=None)
+    yield "captions with pictures", Case(["v.m2v", "s.txt", "-o", "o.m2v"], pictures)
+
     # broken subtitle files
     for name, ext, body in (("bad timing", "srt", "1\n00:00:01 --> soon\ntext\n"),
                             ("bad timing repr", "srt", "1\n12:00 --> x\t'\"\x7f\u200b\u3042\U0001F600\\\n"),

@@ -74,6 +74,11 @@ Then mux and author the disc as usual. Tell the authoring tool that the
 titleset has line-21 captions, so players that look find them. With
 dvdauthor, that is `<video ... caption="field1"/>`.
 
+A cue of an image script (a picture, not text) has nothing a caption can
+carry: `dvdcc check` reports it with the kind `image` (since 0.2.2), and a
+caption run notes it. Ruby readings (`<rt>`, `<rp>`) are left out of a
+cue's text, also when one spans lines.
+
 **Limits:**
 
 * NTSC only, since line 21 belongs to the 525-line picture.

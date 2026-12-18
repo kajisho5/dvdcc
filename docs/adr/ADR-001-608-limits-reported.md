@@ -24,7 +24,8 @@ blank captions with a single note.
   spaces), `long_line` (over 32 columns; wrapped), `long_word` (a word over
   32 characters; cut across rows), `rows` (more than 4 rows; the rest is
   left out, and named), `vertical` (a WebVTT `vertical:` cue; sent
-  across). Each record has the cue number, start, end, the kind, a
+  across), `image` (a picture of an image script: no text, so no caption;
+  added in 0.2.2, dvdcc#16). Each record has the cue number, start, end, the kind, a
   message and the cue's text.
 * `dvdcc check SUBTITLES [--json]` prints that report without a video,
   so the problem is known before authoring. It writes nothing and exits 0
@@ -34,7 +35,8 @@ blank captions with a single note.
   instead of one total. Nothing is left out without a note.
 * Reading subtitle-skill's output: WebVTT character references (`&amp;`
   and others) are decoded, ruby readings (`<rt>`, `<rp>`) are left out of
-  the text (the base is the caption), and `vertical:rl` / `vertical:lr`
+  the text (the base is the caption), also when one spans lines of the cue
+  (0.2.2, dvdcc#20), and `vertical:rl` / `vertical:lr`
   is kept on the cue so it can be reported.
 * The mode stays pop-on. Roll-up (2 to 4 rows scrolling) is not offered:
   subtitles are timed as whole cues, which is what pop-on shows.
