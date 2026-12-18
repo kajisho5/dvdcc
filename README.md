@@ -102,6 +102,23 @@ The tests cover:
 dvdcc was first written for [oncemore](https://github.com/kajisho5/oncemore),
 a DVD and Blu-ray authoring app.
 
+## Rust implementation
+
+`rust/` holds a second implementation of dvdcc in Rust (standard library
+only, no other crates). It offers the same commands, arguments, exit codes
+and output as the Python one. `tests/test_rust_parity.py` runs both on the
+same inputs, about 190 cases and a fixed-seed sweep of timestamps, and
+checks that they give the same bytes: written files, standard output and
+error messages.
+
+```sh
+cargo build --release --manifest-path rust/Cargo.toml   # rust/target/release/dvdcc
+cargo test --manifest-path rust/Cargo.toml
+```
+
+The Python package is still the one released to PyPI and the one oncemore
+uses; the Rust crate is not published.
+
 ## Support
 
 dvdcc is free and stays free. If it saves you time, you can support its

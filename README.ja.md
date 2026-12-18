@@ -73,6 +73,17 @@ python -m unittest discover -s tests -t .
 
 dvdcc は、DVD・Blu-ray オーサリングアプリ [oncemore](https://github.com/kajisho5/oncemore) の一部として作られました。
 
+## Rust 版
+
+`rust/` には、dvdcc を Rust で書いたもう一つの実装があります（標準ライブラリのみで、ほかのクレートは使いません）。コマンド、引数、終了コード、出力は Python 版と同じです。`tests/test_rust_parity.py` が同じ入力で両方を動かし（約 190 のケースと、シードを固定した時刻の一括検査）、書き出すファイル、標準出力、エラーメッセージがバイト単位で同じことを確かめます。
+
+```sh
+cargo build --release --manifest-path rust/Cargo.toml   # rust/target/release/dvdcc
+cargo test --manifest-path rust/Cargo.toml
+```
+
+PyPI で公開しているのも oncemore が使うのも、これまでどおり Python 版です。Rust 版のクレートは公開していません。
+
 ## 支援する
 
 dvdcc は無料で、これからも無料です。役に立ったら [GitHub Sponsors](https://github.com/sponsors/kajisho5)（このリポジトリ上部の **Sponsor** ボタン）から開発を支援できます。不具合の報告も同じくらい助かります：[Issues](https://github.com/kajisho5/dvdcc/issues)。
