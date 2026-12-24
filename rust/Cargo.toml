@@ -1,6 +1,6 @@
 [package]
 name = "dvdcc"
-version = "0.2.2"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.82"
 description = "Line-21 (CEA-608) closed captions for DVD-Video: Scenarist SCC or subtitles into MPEG-2 GOP user data (a Rust port of the Python package, byte for byte)"

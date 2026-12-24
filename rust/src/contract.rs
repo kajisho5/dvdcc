@@ -52,12 +52,12 @@ pub fn contract() -> Json {
             Json::List(vec![
                 obj(vec![
                     ("id", s("dvd.closed_captions")),
-                    ("lifecycle", s("EXPERIMENTAL")),
+                    ("lifecycle", s("STABLE")),
                     ("tool_id", s("dvdcc/captions")),
                 ]),
                 obj(vec![
                     ("id", s("dvd.closed_captions.check")),
-                    ("lifecycle", s("EXPERIMENTAL")),
+                    ("lifecycle", s("STABLE")),
                     ("tool_id", s("dvdcc/check")),
                 ]),
             ]),

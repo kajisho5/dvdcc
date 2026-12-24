@@ -1,17 +1,17 @@
 {
   "skill_id": "dvdcc",
   "id": "dvdcc",
-  "version": "0.2.2",
+  "version": "1.0.0",
   "contract_version": "1.1",
   "provides": [
     {
       "id": "dvd.closed_captions",
-      "lifecycle": "EXPERIMENTAL",
+      "lifecycle": "STABLE",
       "tool_id": "dvdcc/captions"
     },
     {
       "id": "dvd.closed_captions.check",
-      "lifecycle": "EXPERIMENTAL",
+      "lifecycle": "STABLE",
       "tool_id": "dvdcc/check"
     }
   ],
