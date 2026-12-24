@@ -24,8 +24,8 @@ def contract():
         "version": __version__,
         "contract_version": CONTRACT_VERSION,
         "provides": [
-            {"id": "dvd.closed_captions", "lifecycle": "EXPERIMENTAL", "tool_id": "dvdcc/captions"},
-            {"id": "dvd.closed_captions.check", "lifecycle": "EXPERIMENTAL", "tool_id": "dvdcc/check"},
+            {"id": "dvd.closed_captions", "lifecycle": "STABLE", "tool_id": "dvdcc/captions"},
+            {"id": "dvd.closed_captions.check", "lifecycle": "STABLE", "tool_id": "dvdcc/check"},
         ],
         # No Skill dependencies (ffmpeg-skill is not used).
         "dependencies": [],
